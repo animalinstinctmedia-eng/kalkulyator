@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5efe6" />
+  <title>Orzuli Kalkulyator</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --card: #fffdf9;
+      --soft: #ebe3d5;
+      --ink: #231f1a;
+      --muted: #6e655b;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --danger: #b91c1c;
+      --ring: rgba(180, 83, 9, 0.22);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: radial-gradient(circle at top, #fbf8f3, var(--bg));
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid #e6dccb;
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(35, 31, 26, 0.08);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .mood {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 22px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--soft);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 4px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(35, 31, 26, 0.08);
+    }
+    .pane { display: none; }
+    .pane.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .screen {
+      background: var(--soft);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      text-align: right;
+    }
+    .history { font-size: 0.85rem; color: var(--muted); min-height: 20px; }
+    .display { font-size: 2.2rem; font-weight: 700; overflow-x: auto; white-space: nowrap; }
+
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .grid button {
+      border: 0;
+      border-radius: 16px;
+      height: 56px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #f5efe6;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .grid button:active { transform: scale(0.94); }
+    .op { background: var(--accent-soft) !important; color: var(--accent) !important; }
+    .eq { background: var(--accent) !important; color: #fff !important; grid-column: span 2; }
+    .clear { color: var(--danger) !important; }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid #dfd4c3;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+
+    .primary-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .primary-btn:active { transform: scale(0.98); }
+
+    .result {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #f9f5ee;
+      border: 1px solid #eadfce;
+      display: none;
+    }
+    .result.show { display: block; animation: glow 0.55s ease; }
+    @keyframes glow {
+      0% { box-shadow: 0 0 0 0 var(--ring); }
+      70% { box-shadow: 0 0 0 8px rgba(180, 83, 9, 0); }
+      100% { box-shadow: none; }
+    }
+    .row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 0.92rem; }
+    .row span { color: var(--muted); }
+    .progress-track {
+      height: 10px;
+      background: var(--soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.5s ease;
+    }
+    .note {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--ok);
+      background: var(--ok-soft);
+      padding: 9px 11px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top">
+      <h1>Orzuli Kalkulyator</h1>
+      <span class="badge" id="badge">Xotirjam rejim</span>
+    </div>
+    <p class="mood" id="mood">Har bir raqam ortida bir maqsad bor.</p>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="basic">Oddiy</button>
+      <button class="tab-btn" data-tab="credit">Kredit</button>
+      <button class="tab-btn" data-tab="percent">Foiz</button>
+      <button class="tab-btn" data-tab="dream">Orzular</button>
+    </nav>
+
+    <section class="pane active" id="pane-basic">
+      <div class="screen">
+        <div class="history" id="history"></div>
+        <div class="display" id="display">0</div>
+      </div>
+      <div class="grid" id="calc-grid">
+        <button class="clear" data-action="clear">C</button>
+        <button data-action="back">⌫</button>
+        <button class="op" data-val="%">%</button>
+        <button class="op" data-val="/">÷</button>
+        <button data-val="7">7</button>
+        <button data-val="8">8</button>
+        <button data-val="9">9</button>
+        <button class="op" data-val="*">×</button>
+        <button data-val="4">4</button>
+        <button data-val="5">5</button>
+        <button data-val="6">6</button>
+        <button class="op" data-val="-">−</button>
+        <button data-val="1">1</button>
+        <button data-val="2">2</button>
+        <button data-val="3">3</button>
+        <button class="op" data-val="+">+</button>
+        <button data-val="0">0</button>
+        <button data-val=".">.</button>
+        <button class="eq" data-action="eq">=</button>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-credit">
+      <div class="field"><label>Kredit summasi (so‘m)</label><input type="number" id="c-sum" placeholder="10000000" /></div>
+      <div class="field"><label>Yillik foiz (%)</label><input type="number" id="c-rate" placeholder="24" step="0.1" /></div>
+      <div class="field"><label>Muddat (oy)</label><input type="number" id="c-months" placeholder="12" /></div>
+      <button class="primary-btn" id="c-btn">Erkinlik jadvalini ko‘rish</button>
+      <div class="result" id="c-res">
+        <div class="row"><span>Oylik to‘lov</span><strong id="c-monthly">0</strong></div>
+        <div class="row"><span>Kunlik hisobda</span><strong id="c-daily">0</strong></div>
+        <div class="row"><span>Ortiqcha to‘lov</span><strong id="c-over">0</strong></div>
+        <div class="note" id="c-note"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-percent">
+      <div class="field">
+        <label>Rejim</label>
+        <select id="p-mode">
+          <option value="of">X ning Y% i</option>
+          <option value="add">X ga Y% qo‘shish</option>
+          <option value="sub">X dan Y% chegirma</option>
+        </select>
+      </div>
+      <div class="field"><label>Asosiy son (X)</label><input type="number" id="p-x" placeholder="500000" /></div>
+      <div class="field"><label>Foiz (Y %)</label><input type="number" id="p-y" placeholder="15" /></div>
+      <button class="primary-btn" id="p-btn">Natijani ko‘rish</button>
+      <div class="result" id="p-res">
+        <div class="row"><span id="p-label">Natija</span><strong id="p-val">0</strong></div>
+        <div class="note" id="p-note"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-dream">
+      <div class="field"><label>Orzu nomi</label><input type="text" id="d-name" placeholder="Masalan: Sayohat yoki noutbuk" /></div>
+      <div class="field"><label>Maqsad summasi (so‘m)</label><input type="number" id="d-target" placeholder="15000000" /></div>
+      <div class="field"><label>Hozir bor jamg‘arma (so‘m)</label><input type="number" id="d-saved" placeholder="3000000" /></div>
+      <div class="field"><label>Necha oyda erishmoqchisiz?</label><input type="number" id="d-months" placeholder="10" min="1" /></div>
+      <button class="primary-btn" id="d-btn">Rejani hisoblash</button>
+      <div class="result" id="d-res">
+        <div class="row"><span>Bajarilish darajasi</span><strong id="d-pct">0%</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="d-bar"></div></div>
+        <div class="row"><span>Oylik jamg‘arma</span><strong id="d-monthly">0</strong></div>
+        <div class="row"><span>Kunlik qadam</span><strong id="d-daily">0</strong></div>
+        <div class="note" id="d-note"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fmt = (n) => new Intl.NumberFormat("uz-UZ", { maximumFractionDigits: 0 }).format(Math.round(n));
+    const tap = () => { if (navigator.vibrate) navigator.vibrate(12); };
+
+    function countUp(el, target, suffix = "") {
+      const start = performance.now();
+      const dur = 360;
+      const from = 0;
+      function frame(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = from + (target - from) * eased;
+        el.textContent = fmt(val) + suffix;
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    const moodText = {
+      basic: ["Xotirjam rejim", "Aniq hisob — xotirjam qaror."],
+      credit: ["Reja rejimi", "Qarzni ham aniq ko‘rsangiz, yengilroq bo‘ladi."],
+      percent: ["Aqlli tanlov", "Chegirma va ulushni bir zumda solishtiring."],
+      dream: ["Ilhom rejimi", "Kichik kundalik qadamlar katta orzuga olib boradi."]
+    };
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tap();
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("pane-" + tab).classList.add("active");
+        document.getElementById("badge").textContent = moodText[tab][0];
+        document.getElementById("mood").textContent = moodText[tab][1];
+      });
+    });
+
+    // Oddiy
+    let expr = "";
+    const display = document.getElementById("display");
+    const history = document.getElementById("history");
+    document.getElementById("calc-grid").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      tap();
+      if (b.dataset.action === "clear") { expr = ""; history.textContent = ""; display.textContent = "0"; return; }
+      if (b.dataset.action === "back") { expr = expr.slice(0, -1); display.textContent = expr || "0"; return; }
+      if (b.dataset.action === "eq") {
+        if (!expr) return;
+        try {
+          const clean = expr.replace(/[^0-9+\-*/.%()]/g, "");
+          const res = Function(`"use strict"; return (${clean})`)();
+          if (!Number.isFinite(res)) throw 0;
+          history.textContent = expr + " =";
+          expr = String(Number(res.toFixed(6)));
+          display.textContent = expr;
+        } catch {
+          display.textContent = "Tekshiramiz";
+          expr = "";
+        }
+        return;
+      }
+      expr += b.dataset.val === "%" ? "/100" : b.dataset.val;
+      display.textContent = expr;
+    });
+
+    // Kredit
+    document.getElementById("c-btn").addEventListener("click", () => {
+      tap();
+      const P = +document.getElementById("c-sum").value;
+      const rate = +document.getElementById("c-rate").value;
+      const n = +document.getElementById("c-months").value;
+      if (!(P > 0) || !(rate >= 0) || !(n > 0)) {
+        document.getElementById("mood").textContent = "Raqamlarni bir tekshirib ko‘raylik.";
+        return;
+      }
+      const r = rate / 100 / 12;
+      const monthly = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      const over = monthly * n - P;
+      document.getElementById("c-res").classList.add("show");
+      countUp(document.getElementById("c-monthly"), monthly, " so‘m");
+      countUp(document.getElementById("c-daily"), monthly / 30, " so‘m");
+      countUp(document.getElementById("c-over"), over, " so‘m");
+      document.getElementById("c-note").textContent = `${n} oydan so‘ng bu majburiyat ortda qoladi.`;
+    });
+
+    // Foiz
+    document.getElementById("p-btn").addEventListener("click", () => {
+      tap();
+      const mode = document.getElementById("p-mode").value;
+      const x = +document.getElementById("p-x").value;
+      const y = +document.getElementById("p-y").value;
+      if (Number.isNaN(x) || Number.isNaN(y)) return;
+      const diff = (x * y) / 100;
+      const val = mode === "of" ? diff : mode === "add" ? x + diff : x - diff;
+      document.getElementById("p-res").classList.add("show");
+      document.getElementById("p-label").textContent = mode === "sub" ? "Chegirmadan keyin" : "Natija";
+      countUp(document.getElementById("p-val"), val, " so‘m");
+      document.getElementById("p-note").textContent = mode === "sub" ? `Siz ${fmt(diff)} so‘m tejab qolyapsiz.` : `Foiz ulushi: ${fmt(diff)} so‘m.`;
+    });
+
+    // Orzular (localStorage bilan)
+    const dreamKey = "orzuli_calc_dream_v1";
+    function renderDream(d) {
+      const left = Math.max(0, d.target - d.saved);
+      const pct = d.target > 0 ? Math.min(100, (d.saved / d.target) * 100) : 0;
+      const monthly = left / d.months;
+      document.getElementById("d-res").classList.add("show");
+      document.getElementById("d-pct").textContent = pct.toFixed(0) + "%";
+      document.getElementById("d-bar").style.width = pct + "%";
+      countUp(document.getElementById("d-monthly"), monthly, " so‘m");
+      countUp(document.getElementById("d-daily"), monthly / 30, " so‘m");
+      document.getElementById("d-note").textContent = left === 0
+        ? `Tabriklaymiz! “${d.name || "Orzu"}” maqsadiga yetdingiz.`
+        : `“${d.name || "Orzu"}” uchun kuniga ~${fmt(monthly / 30)} so‘m kifoya.`;
+    }
+
+    document.getElementById("d-btn").addEventListener("click", () => {
+      tap();
+      const d = {
+        name: document.getElementById("d-name").value.trim(),
+        target: +document.getElementById("d-target").value,
+        saved: +document.getElementById("d-saved").value || 0,
+        months: Math.max(1, +document.getElementById("d-months").value || 1)
+      };
+      if (!(d.target > 0)) return;
+      localStorage.setItem(dreamKey, JSON.stringify(d));
+      renderDream(d);
+    });
+
+    const savedDream = localStorage.getItem(dreamKey);
+    if (savedDream) {
+      try {
+        const d = JSON.parse(savedDream);
+        document.getElementById("d-name").value = d.name || "";
+        document.getElementById("d-target").value = d.target || "";
+        document.getElementById("d-saved").value = d.saved || "";
+        document.getElementById("d-months").value = d.months || "";
+        if (d.target > 0) renderDream(d);
+      } catch {}
+    }
+  </script>
+</body>
+</html>
