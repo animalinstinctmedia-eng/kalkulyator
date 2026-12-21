@@ -3,240 +3,255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#141619" />
   <title>Kalkulyator</title>
   <style>
+    :root {
+      --bg: #141619;
+      --surface: #1d2026;
+      --surface-2: #262a32;
+      --key: #2b2f38;
+      --key-soft: #3a3f4a;
+      --accent: #e59a4c;
+      --accent-soft: rgba(229, 154, 76, 0.16);
+      --ok: #78b99c;
+      --text: #eceae4;
+      --muted: #9ea3ae;
+      --ring: rgba(229, 154, 76, 0.35);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       margin: 0;
       min-height: 100dvh;
-      background: #000;
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #1d2129 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
       display: flex;
       justify-content: center;
-      align-items: flex-end;
-      padding: 12px;
+      align-items: center;
+      padding: 14px;
     }
     .app {
       width: 100%;
-      max-width: 440px;
-      background: #000;
-      border-radius: 34px;
-      padding: 10px 8px 18px;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 30px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
       display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1px solid rgba(255,255,255,0.07);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--ring);
+      color: var(--accent);
+    }
+    .screen {
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 24px;
+      padding: 16px 18px 18px;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .screen-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .expr {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+      flex: 1;
+      padding-right: 10px;
+    }
+    .badge {
+      color: var(--ok);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .val {
+      text-align: right;
+      font-size: clamp(2.4rem, 11vw, 3.6rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .drawer {
+      display: none;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 12px;
       flex-direction: column;
       gap: 10px;
     }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 8px;
-      gap: 8px;
-    }
-    .seg {
-      display: inline-flex;
-      background: #1c1c1e;
-      border-radius: 999px;
-      padding: 3px;
-    }
-    .seg button {
-      border: 0;
-      background: transparent;
-      color: #a1a1a6;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .seg button.active {
-      background: #3a3a3c;
-      color: #fff;
-    }
-    .top-actions {
-      display: flex;
-      gap: 6px;
-    }
-    .chip {
-      border: 0;
-      background: #1c1c1e;
-      color: #ff9f0a;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.off { color: #a1a1a6; }
-    .screen {
-      padding: 14px 14px 6px;
-      text-align: right;
-      min-height: 118px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 4px;
-      position: relative;
-    }
-    .meta {
-      position: absolute;
-      left: 14px;
-      top: 8px;
-      font-size: 0.78rem;
-      color: #ff9f0a;
-      font-weight: 600;
-    }
-    .expr {
-      font-size: 1rem;
-      color: #98989f;
-      min-height: 1.2em;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .val {
-      font-size: clamp(2.4rem, 11vw, 4rem);
-      font-weight: 300;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .history-panel {
-      display: none;
-      background: #1c1c1e;
-      border-radius: 20px;
-      padding: 10px 12px;
-      max-height: 180px;
-      overflow-y: auto;
-    }
-    .history-panel.open { display: block; }
-    .history-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: #98989f;
-      margin-bottom: 6px;
-    }
-    .history-head button {
-      border: 0;
-      background: none;
-      color: #ff9f0a;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .history-item {
-      padding: 6px 4px;
-      border-bottom: 1px solid #2c2c2e;
-      text-align: right;
-      cursor: pointer;
-    }
-    .history-item:last-child { border-bottom: 0; }
-    .history-item .h-expr { font-size: 0.78rem; color: #98989f; }
-    .history-item .h-val { font-size: 1.05rem; color: #fff; font-weight: 500; }
-
-    .sci-grid {
-      display: none;
+    .drawer.open { display: flex; }
+    .sci-row {
+      display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 7px;
-      margin-bottom: 4px;
     }
-    .sci-grid.open { display: grid; }
+    .sci-btn {
+      border: 0;
+      border-radius: 14px;
+      height: 42px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sci-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      outline: 1px solid var(--ring);
+    }
+    .hist {
+      max-height: 132px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .hist-head button {
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .hist-item span:first-child { color: var(--muted); }
+    .hist-item span:last-child { font-weight: 600; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
     }
-    button.key {
+    .key {
       border: 0;
-      border-radius: 999px;
-      height: 66px;
-      font-size: 1.45rem;
-      font-weight: 400;
+      border-radius: 20px;
+      height: 64px;
+      font-size: 1.4rem;
+      font-weight: 500;
       cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: filter 0.12s ease, transform 0.08s ease;
+      transition: transform 0.08s ease, background 0.14s ease;
     }
-    .sci-grid button.key {
-      height: 46px;
-      font-size: 0.92rem;
-      border-radius: 16px;
-    }
-    button.key:active {
-      transform: scale(0.95);
-      filter: brightness(1.35);
-    }
-    .num { background: #333336; color: #fff; }
-    .gray { background: #a5a5a7; color: #000; font-weight: 500; }
-    .op { background: #ff9f0a; color: #fff; font-size: 1.65rem; }
-    .op.active-op { background: #fff; color: #ff9f0a; }
-    .sci { background: #222225; color: #fff; }
-    .sci.active-sci { background: #ff9f0a; color: #000; }
-    .span2 { grid-column: span 2; justify-content: flex-start; padding-left: 26px; }
+    .key:active { transform: scale(0.96); }
+    .num { background: var(--key); color: var(--text); }
+    .soft { background: var(--key-soft); color: var(--text); font-size: 1.05rem; }
+    .op { background: var(--accent-soft); color: var(--accent); font-size: 1.5rem; }
+    .op.active { background: var(--accent); color: #141619; }
+    .eq { background: var(--accent); color: #141619; font-size: 1.6rem; font-weight: 600; }
+    .span2 { grid-column: span 2; }
   </style>
 </head>
 <body>
   <main class="app">
-    <div class="topbar">
-      <div class="seg">
-        <button id="modeBasic" class="active">Oddiy</button>
-        <button id="modeSci">Ilmiy</button>
+    <div class="top">
+      <div class="pill-row">
+        <button class="pill" id="toggleSci">Ilmiy</button>
+        <button class="pill" id="toggleHist">Tarix</button>
       </div>
-      <div class="top-actions">
-        <button id="degBtn" class="chip">DEG</button>
-        <button id="histBtn" class="chip off">Tarix</button>
-      </div>
+      <button class="pill" id="toggleDeg">DEG</button>
     </div>
 
-    <div class="screen">
-      <div class="meta" id="meta"></div>
-      <div class="expr" id="expr"></div>
+    <section class="screen">
+      <div class="screen-top">
+        <div class="expr" id="expr"></div>
+        <div class="badge" id="badge"></div>
+      </div>
       <div class="val" id="val">0</div>
-    </div>
+    </section>
 
-    <div class="history-panel" id="histPanel">
-      <div class="history-head">
-        <span>Hisoblar tarixi</span>
-        <button id="clearHist">Tozalash</button>
+    <section class="drawer" id="drawer">
+      <div class="sci-row" id="sciRow">
+        <button class="sci-btn" data-sci="2nd">2nd</button>
+        <button class="sci-btn" data-sci="pow2">x²</button>
+        <button class="sci-btn" data-sci="sqrt">√x</button>
+        <button class="sci-btn" data-sci="powy">xʸ</button>
+        <button class="sci-btn" data-sci="pi">π</button>
+
+        <button class="sci-btn" data-sci="sin">sin</button>
+        <button class="sci-btn" data-sci="cos">cos</button>
+        <button class="sci-btn" data-sci="tan">tan</button>
+        <button class="sci-btn" data-sci="ln">ln</button>
+        <button class="sci-btn" data-sci="log">log</button>
+
+        <button class="sci-btn" data-sci="inv">1/x</button>
+        <button class="sci-btn" data-sci="fact">x!</button>
+        <button class="sci-btn" data-sci="mplus">M+</button>
+        <button class="sci-btn" data-sci="mr">MR</button>
+        <button class="sci-btn" data-sci="mc">MC</button>
       </div>
-      <div id="histList"></div>
-    </div>
+      <div id="histWrap" style="display:none;">
+        <div class="hist-head">
+          <span>Oxirgi hisoblar</span>
+          <button id="clearHist">Tozalash</button>
+        </div>
+        <div class="hist" id="histList"></div>
+      </div>
+    </section>
 
-    <div class="sci-grid" id="sciGrid">
-      <button class="key sci" data-sci="2nd">2nd</button>
-      <button class="key sci" data-sci="pow2">x²</button>
-      <button class="key sci" data-sci="pow3">x³</button>
-      <button class="key sci" data-sci="powy">xʸ</button>
-      <button class="key sci" data-sci="exp">eˣ</button>
-
-      <button class="key sci" data-sci="inv">1/x</button>
-      <button class="key sci" data-sci="sqrt">√x</button>
-      <button class="key sci" data-sci="cbrt">∛x</button>
-      <button class="key sci" data-sci="fact">x!</button>
-      <button class="key sci" data-sci="ln">ln</button>
-
-      <button class="key sci" data-sci="log10">log₁₀</button>
-      <button class="key sci" data-sci="sin">sin</button>
-      <button class="key sci" data-sci="cos">cos</button>
-      <button class="key sci" data-sci="tan">tan</button>
-      <button class="key sci" data-sci="pi">π</button>
-
-      <button class="key sci" data-sci="mc">mc</button>
-      <button class="key sci" data-sci="mplus">m+</button>
-      <button class="key sci" data-sci="mminus">m-</button>
-      <button class="key sci" data-sci="mr">mr</button>
-      <button class="key sci" data-sci="e">e</button>
-    </div>
-
-    <div class="grid">
-      <button class="key gray" id="acBtn" data-act="clear">AC</button>
-      <button class="key gray" data-act="sign">+/-</button>
-      <button class="key gray" data-act="pct">%</button>
+    <section class="grid" id="grid">
+      <button class="key soft" id="acBtn" data-act="clear">AC</button>
+      <button class="key soft" data-act="sign">±</button>
+      <button class="key soft" data-act="pct">%</button>
       <button class="key op" data-op="/">÷</button>
 
       <button class="key num" data-num="7">7</button>
@@ -256,248 +271,174 @@
 
       <button class="key num span2" data-num="0">0</button>
       <button class="key num" data-num=".">.</button>
-      <button class="key op" data-act="eq">=</button>
-    </div>
+      <button class="key eq" data-act="eq">=</button>
+    </section>
   </main>
 
   <script>
     const valEl = document.getElementById('val');
     const exprEl = document.getElementById('expr');
-    const metaEl = document.getElementById('meta');
+    const badgeEl = document.getElementById('badge');
     const acBtn = document.getElementById('acBtn');
-    const degBtn = document.getElementById('degBtn');
-    const histBtn = document.getElementById('histBtn');
-    const histPanel = document.getElementById('histPanel');
+    const drawer = document.getElementById('drawer');
+    const sciRow = document.getElementById('sciRow');
+    const histWrap = document.getElementById('histWrap');
     const histList = document.getElementById('histList');
-    const sciGrid = document.getElementById('sciGrid');
-    const modeBasic = document.getElementById('modeBasic');
-    const modeSci = document.getElementById('modeSci');
+    const toggleSci = document.getElementById('toggleSci');
+    const toggleHist = document.getElementById('toggleHist');
+    const toggleDeg = document.getElementById('toggleDeg');
 
-    let current = '0';
-    let prev = null;
-    let op = null;
-    let resetNext = false;
-    let isDeg = true;
-    let isSecond = false;
-    let memory = 0;
-    let history = JSON.parse(localStorage.getItem('calc_hist_v1') || '[]');
+    let cur = '0', prev = null, op = null, reset = false;
+    let deg = true, second = false, mem = 0;
+    let hist = JSON.parse(localStorage.getItem('calm_calc_hist') || '[]');
+    const sym = { '/': '÷', '*': '×', '-': '−', '+': '+', '^': '^' };
 
-    const opSym = { '/': '÷', '*': '×', '-': '−', '+': '+', '^': '^' };
+    const fmt = (n) => Number.isFinite(n) ? String(Number(n.toPrecision(12))) : 'Xato';
 
-    function formatNum(n) {
-      if (!Number.isFinite(n)) return 'Xato';
-      const s = String(Number(n.toPrecision(12)));
-      return s;
-    }
-
-    function updateMeta() {
-      const parts = [];
-      if (sciGrid.classList.contains('open')) parts.push(isDeg ? 'DEG' : 'RAD');
-      if (isSecond) parts.push('2nd');
-      if (memory !== 0) parts.push('M');
-      metaEl.textContent = parts.join(' • ');
-      degBtn.textContent = isDeg ? 'DEG' : 'RAD';
-    }
-
-    function highlightOp() {
+    function render() {
+      valEl.textContent = cur;
+      exprEl.textContent = prev !== null && op ? `${prev} ${sym[op]}` : '';
+      acBtn.textContent = (cur !== '0' && !reset) ? '⌫' : 'AC';
+      toggleDeg.textContent = deg ? 'DEG' : 'RAD';
+      const tags = [];
+      if (second) tags.push('2nd');
+      if (mem !== 0) tags.push('M');
+      badgeEl.textContent = tags.join(' · ');
       document.querySelectorAll('[data-op]').forEach(b => {
-        b.classList.toggle('active-op', !resetNext && op === b.dataset.op);
+        b.classList.toggle('active', !reset && op === b.dataset.op);
       });
     }
 
-    function render() {
-      valEl.textContent = current;
-      exprEl.textContent = prev !== null && op ? `${prev} ${opSym[op] || op}` : '';
-      acBtn.textContent = (current !== '0' && !resetNext) ? '⌫' : 'AC';
-      updateMeta();
-      highlightOp();
+    function addHist(line, res) {
+      hist.unshift({ line, res });
+      hist = hist.slice(0, 20);
+      localStorage.setItem('calm_calc_hist', JSON.stringify(hist));
+      renderHist();
     }
 
-    function saveHistory(line, res) {
-      history.unshift({ line, res });
-      history = history.slice(0, 25);
-      localStorage.setItem('calc_hist_v1', JSON.stringify(history));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      if (!history.length) {
-        histList.innerHTML = '<div class="history-item"><span class="h-expr">Hali tarix yo‘q</span></div>';
+    function renderHist() {
+      if (!hist.length) {
+        histList.innerHTML = '<div class="hist-item"><span>Hali bo‘sh</span><span>—</span></div>';
         return;
       }
-      histList.innerHTML = history.map((h, i) =>
-        `<div class="history-item" data-i="${i}">
-          <div class="h-expr">${h.line}</div>
-          <div class="h-val">${h.res}</div>
-        </div>`
+      histList.innerHTML = hist.map((h, i) =>
+        `<div class="hist-item" data-i="${i}"><span>${h.line}</span><span>${h.res}</span></div>`
       ).join('');
     }
 
-    function compute(a, b, operator) {
-      const x = parseFloat(a);
-      const y = parseFloat(b);
-      if (operator === '+') return x + y;
-      if (operator === '-') return x - y;
-      if (operator === '*') return x * y;
-      if (operator === '/') return y === 0 ? NaN : x / y;
-      if (operator === '^') return Math.pow(x, y);
+    function calc(a, b, o) {
+      const x = parseFloat(a), y = parseFloat(b);
+      if (o === '+') return x + y;
+      if (o === '-') return x - y;
+      if (o === '*') return x * y;
+      if (o === '/') return y === 0 ? NaN : x / y;
+      if (o === '^') return Math.pow(x, y);
       return y;
     }
 
-    function inputNum(d) {
-      if (resetNext || current === 'Xato') {
-        current = d === '.' ? '0.' : d;
-        resetNext = false;
+    function pressNum(d) {
+      if (reset || cur === 'Xato') {
+        cur = d === '.' ? '0.' : d;
+        reset = false;
       } else {
-        if (d === '.' && current.includes('.')) return;
-        current = current === '0' && d !== '.' ? d : current + d;
+        if (d === '.' && cur.includes('.')) return;
+        cur = (cur === '0' && d !== '.') ? d : cur + d;
       }
       render();
     }
 
-    function setOp(nextOp) {
-      const cur = parseFloat(current);
-      if (prev !== null && op && !resetNext) {
-        const res = compute(prev, cur, op);
-        const out = formatNum(res);
-        saveHistory(`${prev} ${opSym[op]} ${current}`, out);
-        current = out;
+    function pressOp(next) {
+      if (prev !== null && op && !reset) {
+        const out = fmt(calc(prev, cur, op));
+        addHist(`${prev} ${sym[op]} ${cur}`, out);
+        cur = out;
         prev = out === 'Xato' ? null : out;
-      } else if (current !== 'Xato') {
-        prev = current;
+      } else if (cur !== 'Xato') {
+        prev = cur;
       }
-      op = nextOp;
-      resetNext = true;
+      op = next;
+      reset = true;
       render();
     }
 
-    function equals() {
+    function pressEq() {
       if (prev === null || !op) return;
-      const line = `${prev} ${opSym[op]} ${current}`;
-      const res = compute(prev, current, op);
-      const out = formatNum(res);
-      saveHistory(line, out);
+      const line = `${prev} ${sym[op]} ${cur}`;
+      const out = fmt(calc(prev, cur, op));
+      addHist(line, out);
       exprEl.textContent = line + ' =';
-      current = out;
-      prev = null;
-      op = null;
-      resetNext = true;
-      valEl.textContent = current;
+      cur = out; prev = null; op = null; reset = true;
+      valEl.textContent = cur;
       acBtn.textContent = 'AC';
-      highlightOp();
+      document.querySelectorAll('[data-op]').forEach(b => b.classList.remove('active'));
     }
 
-    function factorial(n) {
+    function fact(n) {
       if (n < 0 || !Number.isInteger(n) || n > 170) return NaN;
-      let r = 1;
-      for (let i = 2; i <= n; i++) r *= i;
-      return r;
+      let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
     }
 
-    function toRad(x) { return isDeg ? (x * Math.PI) / 180 : x; }
-    function fromRad(x) { return isDeg ? (x * 180) / Math.PI : x; }
-
-    function sciAction(name) {
-      const x = parseFloat(current);
-      if (name === '2nd') {
-        isSecond = !isSecond;
-        document.querySelector('[data-sci="2nd"]').classList.toggle('active-sci', isSecond);
-        updateMeta();
-        return;
-      }
-      if (name === 'mc') { memory = 0; render(); return; }
-      if (name === 'mplus') { memory += Number.isFinite(x) ? x : 0; resetNext = true; render(); return; }
-      if (name === 'mminus') { memory -= Number.isFinite(x) ? x : 0; resetNext = true; render(); return; }
-      if (name === 'mr') { current = formatNum(memory); resetNext = false; render(); return; }
-      if (name === 'pi') { inputNum(formatNum(Math.PI)); return; }
-      if (name === 'e') { inputNum(formatNum(Math.E)); return; }
-      if (name === 'powy') { setOp('^'); return; }
-
-      let res = NaN;
-      if (name === 'pow2') res = x * x;
-      else if (name === 'pow3') res = x * x * x;
-      else if (name === 'exp') res = Math.exp(x);
-      else if (name === 'inv') res = x === 0 ? NaN : 1 / x;
-      else if (name === 'sqrt') res = Math.sqrt(x);
-      else if (name === 'cbrt') res = Math.cbrt(x);
-      else if (name === 'fact') res = factorial(x);
-      else if (name === 'ln') res = Math.log(x);
-      else if (name === 'log10') res = Math.log10(x);
-      else if (name === 'sin') res = isSecond ? fromRad(Math.asin(x)) : Math.sin(toRad(x));
-      else if (name === 'cos') res = isSecond ? fromRad(Math.acos(x)) : Math.cos(toRad(x));
-      else if (name === 'tan') res = isSecond ? fromRad(Math.atan(x)) : Math.tan(toRad(x));
-
-      const out = formatNum(res);
-      saveHistory(`${name}(${current})`, out);
-      current = out;
-      resetNext = true;
-      render();
-    }
-
-    document.querySelector('.grid').addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      if (btn.dataset.num !== undefined) return inputNum(btn.dataset.num);
-      if (btn.dataset.op) return setOp(btn.dataset.op);
-      const act = btn.dataset.act;
-      if (act === 'eq') return equals();
-      if (act === 'sign') {
-        if (current !== '0' && current !== 'Xato') {
-          current = current.startsWith('-') ? current.slice(1) : '-' + current;
-          render();
-        }
+    document.getElementById('grid').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.num !== undefined) return pressNum(b.dataset.num);
+      if (b.dataset.op) return pressOp(b.dataset.op);
+      const act = b.dataset.act;
+      if (act === 'eq') return pressEq();
+      if (act === 'sign' && cur !== '0' && cur !== 'Xato') {
+        cur = cur.startsWith('-') ? cur.slice(1) : '-' + cur;
       } else if (act === 'pct') {
-        current = formatNum(parseFloat(current) / 100);
-        render();
+        cur = fmt(parseFloat(cur) / 100);
       } else if (act === 'clear') {
-        if (acBtn.textContent === '⌫') {
-          current = current.length > 1 ? current.slice(0, -1) : '0';
-          render();
-        } else {
-          current = '0'; prev = null; op = null; resetNext = false;
-          render();
-        }
+        if (acBtn.textContent === '⌫') cur = cur.length > 1 ? cur.slice(0, -1) : '0';
+        else { cur = '0'; prev = null; op = null; reset = false; }
       }
-    });
-
-    sciGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (btn && btn.dataset.sci) sciAction(btn.dataset.sci);
-    });
-
-    modeBasic.addEventListener('click', () => {
-      sciGrid.classList.remove('open');
-      modeBasic.classList.add('active');
-      modeSci.classList.remove('active');
       render();
     });
 
-    modeSci.addEventListener('click', () => {
-      sciGrid.classList.add('open');
-      modeSci.classList.add('active');
-      modeBasic.classList.remove('active');
+    sciRow.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const k = b.dataset.sci, x = parseFloat(cur);
+      const rad = (v) => deg ? v * Math.PI / 180 : v;
+      const ang = (v) => deg ? v * 180 / Math.PI : v;
+      if (k === '2nd') { second = !second; b.classList.toggle('active', second); return render(); }
+      if (k === 'pi') return pressNum(fmt(Math.PI));
+      if (k === 'powy') return pressOp('^');
+      if (k === 'mplus') { mem += Number.isFinite(x) ? x : 0; reset = true; return render(); }
+      if (k === 'mr') { cur = fmt(mem); reset = false; return render(); }
+      if (k === 'mc') { mem = 0; return render(); }
+      const map = {
+        pow2: x * x, sqrt: Math.sqrt(x), inv: x === 0 ? NaN : 1 / x, fact: fact(x),
+        ln: Math.log(x), log: Math.log10(x),
+        sin: second ? ang(Math.asin(x)) : Math.sin(rad(x)),
+        cos: second ? ang(Math.acos(x)) : Math.cos(rad(x)),
+        tan: second ? ang(Math.atan(x)) : Math.tan(rad(x))
+      };
+      const out = fmt(map[k]);
+      addHist(`${k}(${cur})`, out);
+      cur = out; reset = true;
       render();
     });
 
-    degBtn.addEventListener('click', () => { isDeg = !isDeg; render(); });
-    histBtn.addEventListener('click', () => {
-      const open = histPanel.classList.toggle('open');
-      histBtn.classList.toggle('off', !open);
-    });
+    function syncDrawer() {
+      const sciOn = toggleSci.classList.contains('active');
+      const histOn = toggleHist.classList.contains('active');
+      sciRow.style.display = sciOn ? 'grid' : 'none';
+      histWrap.style.display = histOn ? 'block' : 'none';
+      drawer.classList.toggle('open', sciOn || histOn);
+    }
+
+    toggleSci.addEventListener('click', () => { toggleSci.classList.toggle('active'); syncDrawer(); });
+    toggleHist.addEventListener('click', () => { toggleHist.classList.toggle('active'); syncDrawer(); renderHist(); });
+    toggleDeg.addEventListener('click', () => { deg = !deg; render(); });
     document.getElementById('clearHist').addEventListener('click', () => {
-      history = [];
-      localStorage.removeItem('calc_hist_v1');
-      renderHistory();
+      hist = []; localStorage.removeItem('calm_calc_hist'); renderHist();
     });
     histList.addEventListener('click', (e) => {
-      const item = e.target.closest('.history-item');
-      if (!item || history[item.dataset.i] === undefined) return;
-      current = history[item.dataset.i].res;
-      resetNext = true;
-      render();
+      const item = e.target.closest('.hist-item'); if (!item || !hist[item.dataset.i]) return;
+      cur = hist[item.dataset.i].res; reset = true; render();
     });
 
-    renderHistory();
+    renderHist();
     render();
   </script>
 </body>
